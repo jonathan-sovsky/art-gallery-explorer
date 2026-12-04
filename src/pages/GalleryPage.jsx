@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { filtersReset, selectFilters } from '../features/filters/filtersSlice'
-import { MAX_RESULTS, isDefaultSearch, useSearchArtworksInfiniteQuery } from '../services/articApi'
+import { isDefaultSearch, useSearchArtworksInfiniteQuery } from '../services/museumApi'
 import SearchBar from '../components/SearchBar'
 import FilterBar from '../components/FilterBar'
 import ArtworkGrid, { GridSkeleton } from '../components/ArtworkGrid'
@@ -27,11 +27,11 @@ export default function GalleryPage() {
   const artworks = useMemo(() => {
     const seen = new Set()
     return (data?.pages ?? [])
-      .flatMap((page) => page.data)
-      .filter((artwork) => artwork.image_id && !seen.has(artwork.id) && seen.add(artwork.id))
+      .flatMap((page) => page.artworks)
+      .filter((artwork) => !seen.has(artwork.id) && seen.add(artwork.id))
   }, [data])
 
-  const total = data?.pages[0]?.pagination.total ?? 0
+  const total = data?.pages[0]?.total ?? 0
   const isDefault = isDefaultSearch(filters)
   const isRefreshing = isFetching && !isFetchingNextPage && !isLoading
 
@@ -49,12 +49,12 @@ export default function GalleryPage() {
 
   return (
     <>
-      <title>Gallery Explorer · Art Institute of Chicago collection</title>
+      <title>Gallery Explorer · Cleveland Museum of Art collection</title>
       <section className="hero container">
         <p className="eyebrow">Open access collection</p>
-        <h1 className="hero__title">Wander the Art Institute of Chicago</h1>
+        <h1 className="hero__title">Wander the Cleveland Museum of Art</h1>
         <p className="hero__lede">
-          Search more than 120,000 paintings, photographs, prints and objects with images. Save the ones you love.
+          Search more than 40,000 paintings, photographs, prints and objects, all free to use. Save the ones you love.
         </p>
       </section>
 
@@ -109,9 +109,7 @@ export default function GalleryPage() {
 
         {data && !hasNextPage && artworks.length > 0 && !isRefreshing && (
           <p className="results__end">
-            {total > MAX_RESULTS
-              ? `That’s the first ${numberFormat.format(MAX_RESULTS)}. Narrow your search to see the rest.`
-              : 'You’ve seen everything here.'}
+            You’ve seen everything here.
           </p>
         )}
       </section>

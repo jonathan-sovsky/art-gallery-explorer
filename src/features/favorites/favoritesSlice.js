@@ -5,7 +5,8 @@ export const FAVORITES_KEY = 'art-gallery-explorer:favorites'
 export function loadFavorites() {
   try {
     const saved = JSON.parse(localStorage.getItem(FAVORITES_KEY))
-    return Array.isArray(saved) ? saved : []
+    // Skip anything saved in an older format.
+    return Array.isArray(saved) ? saved.filter((item) => item?.id && item.image?.url) : []
   } catch {
     return []
   }
@@ -20,14 +21,13 @@ export function saveFavorites(items) {
 }
 
 // Keep just what the grid needs, so the favorites page renders without any API calls.
-const toFavorite = (artwork) => ({
-  id: artwork.id,
-  title: artwork.title,
-  artist_title: artwork.artist_title ?? null,
-  date_display: artwork.date_display ?? null,
-  image_id: artwork.image_id,
-  thumbnail: artwork.thumbnail ?? null,
-  artwork_type_title: artwork.artwork_type_title ?? null,
+const toFavorite = ({ id, title, artist, date, type, image }) => ({
+  id,
+  title,
+  artist,
+  date,
+  type,
+  image,
   savedAt: Date.now(),
 })
 

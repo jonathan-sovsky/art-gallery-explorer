@@ -4,10 +4,10 @@ export default function Footer() {
       <div className="container site-footer__inner">
         <p>
           Artwork data and images from the{' '}
-          <a href="https://api.artic.edu/docs/" target="_blank" rel="noreferrer">
-            Art Institute of Chicago API
+          <a href="https://openaccess-api.clevelandart.org/" target="_blank" rel="noreferrer">
+            Cleveland Museum of Art Open Access API
           </a>
-          . Data is CC0; descriptions are CC BY 4.0.
+          , released under CC0.
         </p>
         <p>Built with React, Redux Toolkit and Vite.</p>
       </div>

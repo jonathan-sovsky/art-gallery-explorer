@@ -2,7 +2,7 @@ import { createSlice } from '@reduxjs/toolkit'
 
 const initialState = {
   q: '',
-  typeId: '',
+  type: '',
   era: 'any',
 }
 
@@ -14,7 +14,7 @@ const filtersSlice = createSlice({
       state.q = action.payload
     },
     typeChanged(state, action) {
-      state.typeId = action.payload
+      state.type = action.payload
     },
     eraChanged(state, action) {
       state.era = action.payload

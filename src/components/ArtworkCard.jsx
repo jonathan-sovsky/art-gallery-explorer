@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { altText, aspectRatio, imageUrl } from '../lib/artwork'
+import { altText, aspectRatio } from '../lib/artwork'
 import FavoriteButton from './FavoriteButton'
 
 export default function ArtworkCard({ artwork }) {
@@ -15,15 +15,12 @@ export default function ArtworkCard({ artwork }) {
       <Link to={`/artwork/${artwork.id}`} className="card__link">
         <div
           className={`card__frame${loaded ? ' is-loaded' : ''}`}
-          style={{
-            aspectRatio: ratio,
-            backgroundImage: artwork.thumbnail?.lqip ? `url(${artwork.thumbnail.lqip})` : undefined,
-          }}
+          style={{ aspectRatio: ratio }}
         >
           <img
-            src={imageUrl(artwork.image_id, 400)}
-            srcSet={`${imageUrl(artwork.image_id, 400)} 400w, ${imageUrl(artwork.image_id, 843)} 843w`}
-            sizes="(max-width: 600px) 60vw, 360px"
+            src={artwork.image.url}
+            width={artwork.image.width ?? undefined}
+            height={artwork.image.height ?? undefined}
             alt={altText(artwork)}
             loading="lazy"
             decoding="async"
@@ -33,7 +30,7 @@ export default function ArtworkCard({ artwork }) {
         <div className="card__caption">
           <h3 className="card__title">{artwork.title}</h3>
           <p className="card__meta">
-            {[artwork.artist_title, artwork.date_display].filter(Boolean).join(' · ')}
+            {[artwork.artist, artwork.date].filter(Boolean).join(' · ')}
           </p>
         </div>
       </Link>

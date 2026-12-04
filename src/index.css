@@ -719,13 +719,6 @@ select {
   opacity: 1;
 }
 
-.detail__rights {
-  margin-top: 10px;
-  color: var(--muted);
-  font-size: 0.8rem;
-  text-align: center;
-}
-
 .detail__title {
   margin-top: 10px;
   font-size: clamp(1.9rem, 3.4vw, 2.9rem);
@@ -752,6 +745,20 @@ select {
   max-width: 62ch;
   font-size: 1.02rem;
   line-height: 1.7;
+}
+
+.detail__aside {
+  margin-top: 24px;
+  max-width: 62ch;
+  padding: 16px 20px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--surface);
+  font-size: 0.95rem;
+}
+
+.detail__aside .eyebrow {
+  margin-bottom: 4px;
 }
 
 .detail__facts {
@@ -896,6 +903,15 @@ select {
 
   .brand__tag {
     display: none;
+  }
+
+  .brand__name {
+    font-size: 1.2rem;
+    white-space: nowrap;
+  }
+
+  .site-nav__link {
+    padding: 8px 10px;
   }
 
   .search {

@@ -10,7 +10,7 @@ export default function Header() {
       <div className="container site-header__inner">
         <Link to="/" className="brand">
           <span className="brand__name">Gallery Explorer</span>
-          <span className="brand__tag">Art Institute of Chicago collection</span>
+          <span className="brand__tag">Cleveland Museum of Art collection</span>
         </Link>
         <nav className="site-nav" aria-label="Main">
           <NavLink to="/" end className="site-nav__link">

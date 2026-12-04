@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { useGetArtworkQuery } from '../services/articApi'
-import { altText, htmlToParagraphs, imageUrl } from '../lib/artwork'
+import { useGetArtworkQuery } from '../services/museumApi'
+import { altText, aspectRatio, htmlToParagraphs } from '../lib/artwork'
 import FavoriteButton from '../components/FavoriteButton'
 import Lightbox from '../components/Lightbox'
 import { ArrowLeftIcon, ExpandIcon, ExternalIcon } from '../components/Icons'
@@ -22,6 +22,25 @@ function BackLink() {
     <button type="button" className="back-link" onClick={() => navigate(-1)}>
       <ArrowLeftIcon /> Back
     </button>
+  )
+}
+
+function DetailSkeleton() {
+  return (
+    <div className="container page-pad" aria-busy="true">
+      <BackLink />
+      <div className="detail detail--skeleton">
+        <div className="detail__media">
+          <div className="detail__frame" style={{ aspectRatio: 0.8, '--ratio': 0.8 }} />
+        </div>
+        <div className="detail__info">
+          <div className="skeleton-line skeleton-line--short" />
+          <div className="skeleton-line skeleton-line--title" />
+          <div className="skeleton-line" />
+          <div className="skeleton-line" />
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -50,42 +69,21 @@ export default function ArtworkPage() {
     )
   }
 
-  if (isLoading || !artwork) {
-    return (
-      <div className="container page-pad" aria-busy="true">
-        <BackLink />
-        <div className="detail detail--skeleton">
-          <div className="detail__media">
-            <div className="detail__frame" style={{ aspectRatio: 0.8, '--ratio': 0.8 }} />
-          </div>
-          <div className="detail__info">
-            <div className="skeleton-line skeleton-line--short" />
-            <div className="skeleton-line skeleton-line--title" />
-            <div className="skeleton-line" />
-            <div className="skeleton-line" />
-          </div>
-        </div>
-      </div>
-    )
-  }
+  if (isLoading || !artwork) return <DetailSkeleton />
 
   const paragraphs = htmlToParagraphs(artwork.description)
-  if (!paragraphs.length && artwork.short_description) paragraphs.push(artwork.short_description)
-
-  const largeWidth = artwork.is_public_domain ? 1686 : 843
-  // The image's real shape (the grid clamps extreme ratios; here we show it whole).
-  const { width: w, height: h } = artwork.thumbnail ?? {}
-  const ratio = w && h ? w / h : null
+  const ratio = aspectRatio(artwork, { clamp: false })
   const details = [
-    ['Artist', artwork.artist_display],
-    ['Date', artwork.date_display],
-    ['Medium', artwork.medium_display],
-    ['Dimensions', artwork.dimensions],
-    ['Place of origin', artwork.place_of_origin],
-    ['Style', artwork.style_title],
-    ['Department', artwork.department_title],
-    ['Credit line', artwork.credit_line],
-    ['Reference number', artwork.main_reference_number],
+    ['Artist', artwork.artistDisplay],
+    ['Date', artwork.date],
+    ['Culture', artwork.culture],
+    ['Medium', artwork.technique],
+    ['Measurements', artwork.measurements],
+    ['Department', artwork.department],
+    ['On view', artwork.location],
+    ['Credit line', artwork.creditLine],
+    ['Accession number', artwork.accessionNumber],
+    ['License', artwork.license],
   ].filter(([, value]) => value)
 
   return (
@@ -95,26 +93,18 @@ export default function ArtworkPage() {
 
       <article className="detail">
         <div className="detail__media">
-          {artwork.image_id ? (
+          {artwork.image ? (
             <button
               type="button"
               className="detail__frame"
-              style={{
-                aspectRatio: ratio ?? 'auto',
-                '--ratio': ratio ?? 1,
-                backgroundImage: artwork.thumbnail?.lqip ? `url(${artwork.thumbnail.lqip})` : undefined,
-              }}
+              style={{ aspectRatio: ratio ?? 'auto', '--ratio': ratio ?? 1 }}
               onClick={() => setLightboxOpen(true)}
               aria-label="View larger image"
             >
               <img
-                src={imageUrl(artwork.image_id, 843)}
-                srcSet={
-                  artwork.is_public_domain
-                    ? `${imageUrl(artwork.image_id, 843)} 843w, ${imageUrl(artwork.image_id, 1686)} 1686w`
-                    : undefined
-                }
-                sizes="(max-width: 900px) 100vw, 60vw"
+                src={artwork.image.url}
+                width={artwork.image.width ?? undefined}
+                height={artwork.image.height ?? undefined}
                 alt={altText(artwork)}
               />
               <span className="detail__zoom">
@@ -124,26 +114,20 @@ export default function ArtworkPage() {
           ) : (
             <div className="detail__frame detail__frame--empty">No image available</div>
           )}
-          {!artwork.is_public_domain && (
-            <p className="detail__rights">This work may be under copyright, so a smaller image is shown.</p>
-          )}
         </div>
 
         <div className="detail__info">
-          {artwork.artwork_type_title && <p className="eyebrow">{artwork.artwork_type_title}</p>}
+          {artwork.type && <p className="eyebrow">{artwork.type}</p>}
           <h1 className="detail__title">{artwork.title}</h1>
-          {artwork.artist_title && <p className="detail__artist">{artwork.artist_title}</p>}
+          {artwork.artist && <p className="detail__artist">{artwork.artist}</p>}
 
           <div className="detail__actions">
             <FavoriteButton artwork={artwork} variant="full" />
-            <a
-              className="button button--ghost"
-              href={`https://www.artic.edu/artworks/${artwork.id}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              View on artic.edu <ExternalIcon width={16} height={16} />
-            </a>
+            {artwork.url && (
+              <a className="button button--ghost" href={artwork.url} target="_blank" rel="noreferrer">
+                View on clevelandart.org <ExternalIcon width={16} height={16} />
+              </a>
+            )}
           </div>
 
           {paragraphs.length > 0 && (
@@ -152,6 +136,13 @@ export default function ArtworkPage() {
                 <p key={i}>{text}</p>
               ))}
             </div>
+          )}
+
+          {artwork.didYouKnow && (
+            <aside className="detail__aside">
+              <p className="eyebrow">Did you know?</p>
+              <p>{artwork.didYouKnow}</p>
+            </aside>
           )}
 
           <dl className="detail__facts">
@@ -165,8 +156,8 @@ export default function ArtworkPage() {
         </div>
       </article>
 
-      {lightboxOpen && (
-        <Lightbox src={imageUrl(artwork.image_id, largeWidth)} alt={altText(artwork)} onClose={closeLightbox} />
+      {lightboxOpen && artwork.image && (
+        <Lightbox src={artwork.image.largeUrl} alt={altText(artwork)} onClose={closeLightbox} />
       )}
     </div>
   )

@@ -1,5 +1,5 @@
 import { configureStore, createListenerMiddleware, isAnyOf } from '@reduxjs/toolkit'
-import { articApi } from '../services/articApi'
+import { museumApi } from '../services/museumApi'
 import filtersReducer from '../features/filters/filtersSlice'
 import favoritesReducer, {
   favoriteToggled,
@@ -18,10 +18,10 @@ persistFavorites.startListening({
 
 export const store = configureStore({
   reducer: {
-    [articApi.reducerPath]: articApi.reducer,
+    [museumApi.reducerPath]: museumApi.reducer,
     filters: filtersReducer,
     favorites: favoritesReducer,
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().prepend(persistFavorites.middleware).concat(articApi.middleware),
+    getDefaultMiddleware().prepend(persistFavorites.middleware).concat(museumApi.middleware),
 })

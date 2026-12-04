@@ -5,12 +5,11 @@ import {
   selectFilters,
   typeChanged,
 } from '../features/filters/filtersSlice'
-import { ERAS, isDefaultSearch, useGetArtworkTypesQuery } from '../services/articApi'
+import { ERAS, TYPES, isDefaultSearch } from '../services/museumApi'
 
 export default function FilterBar() {
   const dispatch = useDispatch()
   const filters = useSelector(selectFilters)
-  const { data: types = [], isError } = useGetArtworkTypesQuery()
 
   return (
     <div className="filters">
@@ -18,14 +17,13 @@ export default function FilterBar() {
         <span className="field__label">Type</span>
         <select
           className="field__control"
-          value={filters.typeId}
+          value={filters.type}
           onChange={(event) => dispatch(typeChanged(event.target.value))}
-          disabled={isError}
         >
           <option value="">All types</option>
-          {types.map((type) => (
-            <option key={type.id} value={type.id}>
-              {type.title}
+          {TYPES.map((type) => (
+            <option key={type} value={type}>
+              {type}
             </option>
           ))}
         </select>
