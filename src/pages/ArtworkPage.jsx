@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useGetArtworkQuery } from '../services/articApi'
-import { altText, aspectRatio, htmlToParagraphs, imageUrl } from '../lib/artwork'
+import { altText, htmlToParagraphs, imageUrl } from '../lib/artwork'
 import FavoriteButton from '../components/FavoriteButton'
 import Lightbox from '../components/Lightbox'
 import { ArrowLeftIcon, ExpandIcon, ExternalIcon } from '../components/Icons'
@@ -56,7 +56,7 @@ export default function ArtworkPage() {
         <BackLink />
         <div className="detail detail--skeleton">
           <div className="detail__media">
-            <div className="detail__frame" style={{ aspectRatio: 0.8 }} />
+            <div className="detail__frame" style={{ aspectRatio: 0.8, '--ratio': 0.8 }} />
           </div>
           <div className="detail__info">
             <div className="skeleton-line skeleton-line--short" />
@@ -73,6 +73,9 @@ export default function ArtworkPage() {
   if (!paragraphs.length && artwork.short_description) paragraphs.push(artwork.short_description)
 
   const largeWidth = artwork.is_public_domain ? 1686 : 843
+  // The image's real shape (the grid clamps extreme ratios; here we show it whole).
+  const { width: w, height: h } = artwork.thumbnail ?? {}
+  const ratio = w && h ? w / h : null
   const details = [
     ['Artist', artwork.artist_display],
     ['Date', artwork.date_display],
@@ -97,7 +100,8 @@ export default function ArtworkPage() {
               type="button"
               className="detail__frame"
               style={{
-                aspectRatio: aspectRatio(artwork),
+                aspectRatio: ratio ?? 'auto',
+                '--ratio': ratio ?? 1,
                 backgroundImage: artwork.thumbnail?.lqip ? `url(${artwork.thumbnail.lqip})` : undefined,
               }}
               onClick={() => setLightboxOpen(true)}
